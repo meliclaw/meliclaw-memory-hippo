@@ -1,0 +1,22 @@
+[package]
+name = "hippo-cognitive-py"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Python bindings for hippo-cognitive, the stateless cognitive scoring engine."
+license = "Apache-2.0"
+repository = "https://github.com/meliclaw/meliclaw-memory-hippo"
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+hippo-cognitive = { version = "0.1.0", path = "../hippo-cognitive" }
+pyo3 = { version = "0.29", features = ["abi3-py310", "chrono"] }
+
+[dev-dependencies]
+# Embeds the interpreter so `cargo test` can exercise the module without a wheel.
+pyo3 = { version = "0.29", features = ["auto-initialize"] }

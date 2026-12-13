@@ -401,4 +401,4 @@ libc = "0.2"
 
 [workspace]
 # Standalone workspace - not part of parent kalki-v2
-members = ["crates/spacy-rusty", "crates/hippo-cognitive"]
+members = ["crates/spacy-rusty", "crates/hippo-cognitive", "crates/hippo-cognitive-py"]

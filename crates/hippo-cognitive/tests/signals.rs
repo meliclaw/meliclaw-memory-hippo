@@ -1,11 +1,11 @@
-use chrono::Utc;
 use hippo_cognitive::confidence::{score, ConfidencePolicy, ConfidenceScore, OutcomeEvidence};
 use hippo_cognitive::decay::L3_TIME_SCALE_VS_L2;
 use hippo_cognitive::reliability::BetaPrior;
 use hippo_cognitive::signals::{evaluate, FailurePolicy, Signal, WindowOutcomes};
+use jiff::Timestamp;
 
 fn scored(successes: u64) -> ConfidenceScore {
-    let now = Utc::now();
+    let now = Timestamp::now();
     score(
         &OutcomeEvidence {
             successes,

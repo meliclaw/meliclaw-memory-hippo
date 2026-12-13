@@ -9,7 +9,7 @@
 
 use std::fmt;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::decay::hybrid_decay_factor_scaled;
@@ -65,7 +65,7 @@ pub struct OutcomeEvidence {
     pub failures: u64,
     /// When the most recent verified success happened; `None` if there has
     /// never been one.
-    pub last_verified_success: Option<DateTime<Utc>>,
+    pub last_verified_success: Option<Timestamp>,
 }
 
 /// A computed confidence with its components.
@@ -103,8 +103,9 @@ pub struct ConfidenceExplain {
     /// Days between the last verified success and `computed_at`; `None` when
     /// there has been no verified success.
     pub days_since_verified_success: Option<f64>,
-    /// Evaluation instant.
-    pub computed_at: DateTime<Utc>,
+    /// Evaluation instant. Serialized as RFC 3339 in UTC; also reads the
+    /// `+00:00` form written by 0.1.
+    pub computed_at: Timestamp,
 }
 
 /// Invalid scoring input.
@@ -147,7 +148,7 @@ impl std::error::Error for ScoreError {}
 pub fn score(
     evidence: &OutcomeEvidence,
     policy: &ConfidencePolicy,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ConfidenceScore, ScoreError> {
     policy.validate()?;
     let reliability = lower_bound(
@@ -160,7 +161,8 @@ pub fn score(
 
     let days_since = evidence
         .last_verified_success
-        .map(|at| ((now - at).num_milliseconds() as f64 / 86_400_000.0).max(0.0));
+        // Whole milliseconds, as in 0.1, so scores stay bit-identical.
+        .map(|at| (now.duration_since(at).as_millis() as f64 / 86_400_000.0).max(0.0));
     let freshness = match days_since {
         Some(days) => f64::from(hybrid_decay_factor_scaled(
             days,

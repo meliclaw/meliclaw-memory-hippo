@@ -24,7 +24,7 @@ pub mod causal_vocab;
 pub mod config;
 pub mod constants;
 pub mod contrastive;
-pub mod decay;
+pub use hippo_cognitive::decay;
 pub mod dep_parser;
 pub mod embeddings;
 pub mod entity_resolution;

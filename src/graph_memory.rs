@@ -1585,8 +1585,6 @@ impl RelationshipEdge {
         now: DateTime<Utc>,
         boost_scale: f32,
     ) -> Option<(String, String)> {
-        use crate::constants::*;
-
         self.activation_count += 1;
         self.last_activated = now;
 
@@ -1594,13 +1592,13 @@ impl RelationshipEdge {
         self.record_activation_timestamp(now);
 
         // Hebbian strengthening with tier-specific boost
-        let tier_boost = match self.tier {
-            EdgeTier::L1Working => TIER_CO_ACCESS_BOOST,
-            EdgeTier::L2Episodic => TIER_CO_ACCESS_BOOST * 0.8,
-            EdgeTier::L3Semantic => TIER_CO_ACCESS_BOOST * 0.5,
+        let tier_index = match self.tier {
+            EdgeTier::L1Working => 0,
+            EdgeTier::L2Episodic => 1,
+            EdgeTier::L3Semantic => 2,
         };
-        let boost = (LTP_LEARNING_RATE + tier_boost) * (1.0 - self.strength) * boost_scale;
-        self.strength = (self.strength + boost).min(1.0);
+        self.strength =
+            hippo_cognitive::hebbian::strengthen(self.strength, tier_index, boost_scale);
 
         // PIPE-4: Multi-scale LTP detection (only upgrade, never downgrade)
         let new_ltp_status = self.detect_ltp_status(now);

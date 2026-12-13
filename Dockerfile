@@ -24,8 +24,10 @@ ENV LIBCLANG_PATH=/usr/lib/llvm-14/lib
 
 WORKDIR /app
 
-# Copy manifests first for Docker layer caching
+# Copy manifests first for Docker layer caching. Workspace crates are path
+# dependencies (spacy-rusty, hippo-cognitive), so they are part of the manifest set.
 COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
 
 # Download ONNX Runtime for embedding model inference (cacheable independent of source)
 ARG ORT_VERSION=1.23.2

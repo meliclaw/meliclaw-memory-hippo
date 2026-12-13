@@ -5,7 +5,8 @@
 
 #![forbid(unsafe_code)]
 
-use chrono::{DateTime, Utc};
+use jiff::tz::Offset;
+use jiff::Timestamp;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
@@ -56,7 +57,11 @@ impl ConfidenceScore {
         d.set_item("prior_beta", e.prior.beta)?;
         d.set_item("freshness_time_scale", e.freshness_time_scale)?;
         d.set_item("days_since_verified_success", e.days_since_verified_success)?;
-        d.set_item("computed_at", e.computed_at.to_rfc3339())?;
+        // `+00:00`, as in 0.1, so stored explanations keep one format.
+        d.set_item(
+            "computed_at",
+            e.computed_at.display_with_offset(Offset::UTC).to_string(),
+        )?;
         d.set_item("reliability", self.inner.reliability)?;
         d.set_item("freshness", self.inner.freshness)?;
         d.set_item("confidence", self.inner.confidence)?;
@@ -81,8 +86,8 @@ impl ConfidenceScore {
 fn score_confidence(
     successes: u64,
     failures: u64,
-    last_verified_success: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    last_verified_success: Option<Timestamp>,
+    now: Timestamp,
     credibility: f64,
     freshness_time_scale: f64,
     prior_alpha: f64,
@@ -250,7 +255,13 @@ assert s.confidence == r * f
 e = s.explain()
 assert e["engine"] == h.ENGINE and e["engine_version"] == h.ENGINE_VERSION and e["model"] == h.MODEL
 assert e["days_since_verified_success"] == 10.0 and e["prior_alpha"] == 0.5
-assert e["computed_at"].startswith("2026-12-13T12:00:00")
+assert e["computed_at"] == "2026-12-13T12:00:00+00:00", e["computed_at"]
+# Any aware datetime is the same instant: +02:00 is two hours ahead of UTC.
+cet = dt.timezone(dt.timedelta(hours=2))
+s2 = h.score_confidence(successes=120, failures=1,
+                        last_verified_success=dt.datetime(2026, 12, 3, 14, tzinfo=cet),
+                        now=now, credibility=0.95, freshness_time_scale=h.L3_TIME_SCALE_VS_L2)
+assert s2.explain()["days_since_verified_success"] == 10.0
 "#);
     }
 

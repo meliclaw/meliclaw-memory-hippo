@@ -805,7 +805,7 @@ mod tests {
         let l2 = hybrid_decay_factor(30.0, false);
         let l3 = hybrid_decay_factor_scaled(30.0, false, L3_TIME_SCALE_VS_L2);
         assert!((l2 - 0.039_545_93).abs() < 1e-6, "L2 at 30d, got {l2}");
-        assert!((l3 - 0.639_482_02).abs() < 1e-6, "L3 at 30d, got {l3}");
+        assert!((l3 - 0.639_482).abs() < 1e-6, "L3 at 30d, got {l3}");
         // The point of the fix: not merely different, different by an order of
         // magnitude — L3 retains ~16x more strength than L2 at one month idle.
         assert!(
@@ -1088,7 +1088,7 @@ mod tests {
             old = smooth_protection(&old, &empty, 0.5);
         }
         assert!(
-            old.get(&node).is_none(),
+            !old.contains_key(&node),
             "protection fully released after enough quiet cycles"
         );
     }

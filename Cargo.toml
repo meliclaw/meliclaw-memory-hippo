@@ -115,6 +115,8 @@ path = "src/bin/recall_eval.rs"
 # entity-resolution span-cleaning. Native, no external fetch. Model bundle loaded
 # at runtime from SHODH_SPACY_MODEL_PATH (asset not committed, like GLiNER/MiniLM).
 spacy-rusty = { path = "crates/spacy-rusty" }
+# Stateless scoring engine (decay, Hebbian, reliability); canonical owner of those formulas.
+hippo-cognitive = { path = "crates/hippo-cognitive" }
 # MCP Protocol
 rmcp = { version = "1.4", features = ["server", "macros", "transport-io"] }
 clap = { version = "4.5", features = ["derive", "env"] }
@@ -399,4 +401,4 @@ libc = "0.2"
 
 [workspace]
 # Standalone workspace - not part of parent kalki-v2
-members = ["crates/spacy-rusty"]
+members = ["crates/spacy-rusty", "crates/hippo-cognitive"]
